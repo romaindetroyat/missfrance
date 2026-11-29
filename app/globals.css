@@ -832,3 +832,32 @@ img.fadein { animation: fade-in .5s ease both; }
 .invite-tips { margin-top: 12px; }
 .invite-tips summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
 .invite-tips ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+
+/* Suivi : courbes d'évolution des pronostics (admin) */
+.fc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.fc-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.fc-key { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 0.8rem; color: var(--ink, #191919); background: #fff; border: 1px solid rgba(0,0,0,.1); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.fc-key span { opacity: .5; }
+.fc i, .fc-tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; margin-right: 6px; vertical-align: -1px; }
+.fc-key i { margin-right: 0; }
+.fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.fc-chart { margin: 0; background: #fff; border: 1px solid rgba(0,0,0,.07); border-radius: 14px; padding: 10px 10px 4px; min-width: 0; }
+.fc-chart figcaption { font-size: 0.82rem; font-weight: 700; margin: 0 0 4px 4px; }
+.fc-wrap { position: relative; }
+.fc-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.fc-gridline { stroke: rgba(0,0,0,.07); stroke-width: 1; }
+.fc-cross { stroke: rgba(0,0,0,.25); stroke-width: 1; stroke-dasharray: 3 3; }
+.fc-axis { fill: #666; font-size: 13px; font-family: inherit; }
+.fc-tip { position: absolute; top: 4px; background: #fff; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.1); padding: 6px 9px; font-size: 0.75rem; display: grid; gap: 2px; pointer-events: none; white-space: nowrap; z-index: 2; }
+.fc-tip b { margin-left: 6px; }
+.fc-more { margin-top: 10px; }
+.fc-more summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+.fc-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fc-picks button { display: inline-flex; align-items: center; font: inherit; font-size: 0.78rem; border: 1px solid rgba(0,0,0,.1); background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.fc-picks button.on { border-color: rgba(0,0,0,.35); font-weight: 700; }
+.fc-picks button:disabled { opacity: .4; cursor: default; }
+.fc-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
+.fc-table th, .fc-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid rgba(0,0,0,.06); }
+.fc-table td:not(:first-child), .fc-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.fc-tip.to-right { transform: translateX(10px); }
+.fc-tip.to-left { transform: translateX(calc(-100% - 10px)); }

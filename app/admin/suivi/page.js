@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "../../providers";
 import { supabase } from "@/lib/supabase";
 import { InvitesLog } from "@/components/Invite";
+import ForecastChart from "@/components/ForecastChart";
 
 const when = (t) => {
   if (!t) return null;
@@ -74,6 +75,7 @@ export default function Suivi() {
           );
         })}
       </div>
+      <ForecastChart />
       <InvitesLog />
     </>
   );
