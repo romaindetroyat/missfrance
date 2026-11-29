@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Thumb } from "@/components/Bits";
 import { PhotoButton } from "@/components/PhotoViewer";
 import Help from "@/components/Help";
+import { Chart } from "@/components/ForecastChart";
 
 const MIN = 5;
 const pct = (x) => `${Math.round(x * 100)} %`;
@@ -17,8 +18,12 @@ export default function Bourse() {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState(null);
   const [sort, setSort] = useState("top5");
+  const [hist, setHist] = useState([]); // historique des chances calculées par l'IA (le « cours » de chaque candidate)
+  const [open, setOpen] = useState(null);
+  const [hover, setHover] = useState(null);
   useEffect(() => {
     supabase.rpc("player_market").then(({ data, error }) => (error ? setErr(error.message) : setRows(data || [])));
+    supabase.from("odds_history").select("candidate_id,at,p_top5,p_victoire").order("at").limit(1000).then(({ data }) => setHist(data || []));
   }, []);
 
   if (err) return <p className="error">{err}</p>;
@@ -64,6 +69,13 @@ export default function Bourse() {
     .filter(Boolean)
     .sort((a, b) => (sort === "miss" ? b.win - a.win || b.iaWin - a.iaWin : sort === "ia" ? b.ia - a.ia : b.share - a.share || b.win - a.win));
   const shown = list.filter((x) => (sort === "miss" ? x.r.as_winner > 0 || x.iaWin >= 0.05 : x.r.in_top5 > 0 || x.ia >= 0.1));
+  // Cours : un point par jour (le dernier calcul du jour), pour la mesure affichée
+  const field = sort === "miss" ? "p_victoire" : "p_top5";
+  const dayOf = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  const series = {};
+  for (const h of hist) (series[h.candidate_id] ||= {})[dayOf(h.at)] = Number(h[field]);
+  const days = [...new Set(hist.map((h) => dayOf(h.at)))].sort();
+  const pointsOf = (id) => days.map((d) => series[id]?.[d]).filter((v) => v != null);
   const explain = {
     top5: "Barres : part des joueurs qui l'ont mise dans leur Top 5, et chance d'entrer dans le Top 5 selon l'IA.",
     miss: "Barres : part des joueurs qui en font leur Miss France, et chance d'être élue selon l'IA.",
@@ -102,10 +114,44 @@ export default function Bourse() {
               </span>
             </span>
             {tag && <span className={`bourse-tag ${tag[1]}`}>{tag[0]}</span>}
+            <Spark pts={pointsOf(c.id)} onClick={() => setOpen(open === c.id ? null : c.id)} on={open === c.id} />
+            {open === c.id && days.length > 1 && (
+              <div className="bourse-chart">
+                <Chart title={`Cours de ${c.nom} : ${sort === "miss" ? "chance d'être élue" : "chance d'être dans le Top 5"} selon l'IA`}
+                  days={days} ids={[c.id]} colorOf={{ [c.id]: "#257de0" }} get={(id, d) => series[id]?.[d] ?? null}
+                  yTop={Math.min(1, Math.max(0.1, Math.ceil(Math.max(...pointsOf(c.id)) * 10) / 10))}
+                  hover={hover} setHover={setHover} nameOf={() => c.nom} />
+              </div>
+            )}
           </div>
         ))}
       </div>
+      <p className="muted small">Cours : chance calculée par l'IA à chaque recalcul des cotes depuis le 17 novembre ; la flèche donne l'évolution depuis le premier calcul. Touche une courbe pour l'agrandir.</p>
       <p className="muted small">Les candidates choisies par personne et peu cotées par l'IA ne sont pas listées. « Chouchou des joueurs » : bien plus choisie que ce que prévoit l'IA ; « Pépite de l'IA » : l'inverse.</p>
     </>
+  );
+}
+
+// Mini-courbe façon cours de bourse, avec l'évolution depuis le premier calcul (en points de pourcentage)
+function Spark({ pts, onClick, on }) {
+  if (pts.length < 2) return null;
+  const W = 96, H = 30, P = 3;
+  const mid = (Math.min(...pts) + Math.max(...pts)) / 2;
+  const span = Math.max(Math.max(...pts) - Math.min(...pts), 0.04); // échelle minimale de 4 points : une petite variation reste plate
+  const lo = mid - span / 2;
+  const x = (i) => P + (i * (W - 2 * P)) / (pts.length - 1);
+  const y = (v) => H - P - ((v - lo) / span) * (H - 2 * P);
+  const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const delta = Math.round((pts[pts.length - 1] - pts[0]) * 1000) / 10;
+  const dir = delta > 0.2 ? "up" : delta < -0.2 ? "down" : "flat";
+  return (
+    <button type="button" className={`spark ${dir}${on ? " on" : ""}`} onClick={onClick}
+      aria-label={`Cours : ${delta > 0 ? "+" : ""}${String(delta).replace(".", ",")} points depuis le premier calcul. Agrandir`}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+        <path d={d} fill="none" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(pts.length - 1)} cy={y(pts[pts.length - 1])} r="3" />
+      </svg>
+      <span>{dir === "up" ? "▲" : dir === "down" ? "▼" : "▬"} {delta > 0 ? "+" : ""}{String(delta).replace(".", ",")} pt{Math.abs(delta) >= 2 ? "s" : ""}</span>
+    </button>
   );
 }

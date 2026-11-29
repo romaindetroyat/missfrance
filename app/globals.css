@@ -861,3 +861,14 @@ img.fadein { animation: fade-in .5s ease both; }
 .fc-table td:not(:first-child), .fc-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .fc-tip.to-right { transform: translateX(10px); }
 .fc-tip.to-left { transform: translateX(calc(-100% - 10px)); }
+
+/* Bourse : mini-courbes façon cours de bourse */
+.bourse-row { flex-wrap: wrap; }
+.spark { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 1px; background: none; border: 0; padding: 2px 4px; border-radius: 8px; cursor: pointer; font: inherit; flex-shrink: 0; margin-left: auto; }
+.spark:hover, .spark.on { background: rgba(0,0,0,.04); }
+.spark svg path { stroke: #8a8a8a; }
+.spark svg circle { fill: #8a8a8a; }
+.spark span { font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #666; }
+.spark.up svg path { stroke: #008a17; } .spark.up svg circle { fill: #008a17; } .spark.up span { color: #0b6b1c; }
+.spark.down svg path { stroke: #d03b3c; } .spark.down svg circle { fill: #d03b3c; } .spark.down span { color: #b42f30; }
+.bourse-chart { flex-basis: 100%; margin-top: 8px; }
