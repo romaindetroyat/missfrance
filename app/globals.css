@@ -872,3 +872,11 @@ img.fadein { animation: fade-in .5s ease both; }
 .spark.up svg path { stroke: #008a17; } .spark.up svg circle { fill: #008a17; } .spark.up span { color: #0b6b1c; }
 .spark.down svg path { stroke: #d03b3c; } .spark.down svg circle { fill: #d03b3c; } .spark.down span { color: #b42f30; }
 .bourse-chart { flex-basis: 100%; margin-top: 8px; }
+
+/* Bannière de rappel avant la cérémonie */
+.invite-banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 44px 12px 16px; position: relative;
+  background: linear-gradient(135deg, #fff7e6, #fdeef2); border: 1px solid rgba(201, 152, 60, .35); border-radius: 16px; font-size: 0.92rem; }
+.invite-banner .ib-text { flex: 1 1 260px; }
+.invite-banner .ib-text a { font-weight: 700; }
+.invite-banner .ib-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.invite-banner .ib-x { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 1.3rem; line-height: 1; color: #888; cursor: pointer; padding: 4px; }

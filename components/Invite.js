@@ -64,7 +64,7 @@ export default function Invite() {
 }
 
 // Bouton « Inviter » de l'en-tête, visible partout : ouvre le formulaire d'invitation dans une fenêtre
-export function InviteButton() {
+export function InviteButton({ label = "Inviter", className = "tour-btn invite-btn" }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -74,9 +74,9 @@ export function InviteButton() {
   }, [open]);
   return (
     <>
-      <button type="button" className="tour-btn invite-btn" onClick={() => setOpen(true)} aria-label="Inviter des amis à jouer">
+      <button type="button" className={className} onClick={() => setOpen(true)} aria-label="Inviter des amis à jouer">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4" /><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M19 8v6M16 11h6" /></svg>
-        <span>Inviter</span>
+        <span>{label}</span>
       </button>
       {open && typeof document !== "undefined" && createPortal(
         <div className="invite-modal" role="dialog" aria-modal="true" aria-label="Inviter des amis" onClick={() => setOpen(false)}>
@@ -126,5 +126,28 @@ export function InvitesLog() {
         </div>
       )}
     </section>
+  );
+}
+
+// Bannière de rappel avant la cérémonie : inviter ses amis et enregistrer son Top 5. Masquable, disparaît au verrouillage.
+const BANNER_KEY = "mf-banniere-invite-2027";
+export function InviteBanner() {
+  const app = useApp();
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => { try { setHidden(localStorage.getItem(BANNER_KEY) === "1"); } catch { setHidden(false); } }, []);
+  if (hidden || app.locked || !app.lockAt) return null;
+  const days = Math.max(0, Math.ceil((new Date(app.lockAt).setHours(0, 0, 0, 0) - new Date(app.now).setHours(0, 0, 0, 0)) / 86400000));
+  const when = days === 0 ? "C'est ce soir" : days === 1 ? "C'est demain" : `J-${days}`;
+  const played = app.predictions.some((p) => p.email === app.email);
+  const hide = () => { setHidden(true); try { localStorage.setItem(BANNER_KEY, "1"); } catch {} };
+  return (
+    <div className="wrap invite-banner" role="note">
+      <span className="ib-text">
+        <strong>👑 {when} !</strong> Ton Top 5 se verrouille samedi à 21 h 10. Plus on est nombreux, plus c'est drôle : invite tes amis avant !
+        {!played && <> <a href="/prono">Enregistre aussi ton Top 5.</a></>}
+      </span>
+      <InviteButton label="Inviter mes amis" className="btn primary ib-btn" />
+      <button type="button" className="ib-x" onClick={hide} aria-label="Masquer ce rappel">×</button>
+    </div>
   );
 }

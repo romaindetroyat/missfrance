@@ -9,7 +9,7 @@ import Top5Dock from "./Top5Dock";
 import DragProvider from "./Drag";
 import Logo from "./Logo";
 import Share from "./Share";
-import { InviteButton } from "./Invite";
+import { InviteButton, InviteBanner } from "./Invite";
 import Decor from "./Decor";
 import Tour, { startTour } from "./Tour";
 import { LikesProvider } from "./Likes";
@@ -107,6 +107,7 @@ export default function Shell({ children }) {
       <ToastProvider>
         <LikesProvider>
         <DragProvider>
+          <InviteBanner />
           <main className="wrap page" key={path}>{children}</main>
           <Tour />
           {!["/prono", "/admin", "/admin/instagram", "/admin/suivi", "/defile"].includes(path) && <Top5Dock />}
