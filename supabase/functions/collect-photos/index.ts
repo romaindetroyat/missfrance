@@ -16,7 +16,7 @@ const MAX_BYTES = 12_000_000;
 const BUDGET_MS = 120_000;
 
 const norm = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&[a-z#0-9]+;/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&[a-z#0-9]+;/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 const strip = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
 const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
@@ -200,6 +200,21 @@ Deno.serve(async (req) => {
   const nPages = Math.min(Number(body.pages) || 3, 10);
   const t0 = Date.now();
   const report: unknown[] = [];
+
+  // Import direct d'images précises (ex. galerie officielle en maillot), sans plafond par candidate :
+  // body.direct = [{ candidate_id, url, page, type, caption }]. Chaque photo passe ensuite par le tri IA habituel.
+  if (Array.isArray(body.direct)) {
+    const items = body.direct.slice(0, 40) as { candidate_id: string; url: string; page: string; type?: string; caption?: string }[];
+    const { data: cands } = await sb.from("candidates").select("id,nom,region").in("id", items.map((x) => x.candidate_id));
+    for (let i = 0; i < items.length; i += 6) {
+      await Promise.all(items.slice(i, i + 6).map(async (x) => {
+        const c = cands?.find((y) => y.id === x.candidate_id);
+        const o = c ? await store(c, { url: x.url, page: x.page, why: "direct", cat: x.type || "autre", caption: x.caption }).catch((e) => "erreur " + String(e).slice(0, 60)) : "candidate inconnue";
+        report.push({ c: x.candidate_id, o });
+      }));
+    }
+    return new Response(JSON.stringify({ ms: Date.now() - t0, report }), { headers: { "Content-Type": "application/json" } });
+  }
 
   for (let n = 0; n < nPages && Date.now() - t0 < BUDGET_MS * 0.6; n++) {
     // Réservation atomique d'une page : plusieurs exécutions tournent en parallèle sans se marcher dessus
