@@ -64,8 +64,16 @@ export default function Invite() {
 }
 
 // Bouton « Inviter » de l'en-tête, visible partout : ouvre le formulaire d'invitation dans une fenêtre
-export function InviteButton({ label = "Inviter", className = "tour-btn invite-btn" }) {
+export function InviteButton({ label = "Inviter", className = "tour-btn invite-btn", fromLink = false }) {
   const [open, setOpen] = useState(false);
+  // Lien direct depuis les e-mails : https://…/?inviter=1 ouvre tout de suite la fenêtre d'invitation
+  useEffect(() => {
+    if (!fromLink) return;
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has("inviter")) { setOpen(true); u.searchParams.delete("inviter"); window.history.replaceState(null, "", u.pathname + u.search + u.hash); }
+    } catch {}
+  }, [fromLink]);
   useEffect(() => {
     if (!open) return;
     const esc = (e) => e.key === "Escape" && setOpen(false);

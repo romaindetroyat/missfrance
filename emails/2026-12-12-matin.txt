@@ -1,0 +1,14 @@
+👑 C'est ce soir ! Samedi 12 décembre, 21 h 10 sur TF1.
+
+Dans quelques heures, une nouvelle Miss France sera couronnée. Le jeu est bien plus drôle à plusieurs : tes amis ont jusqu'à 21 h 10 pour s'inscrire et faire leur Top 5. C'est maintenant ou jamais pour les embarquer !
+
+Invite tes amis en 30 secondes :
+1. Ouvre https://missfrance-pi.vercel.app/?inviter=1 : la fenêtre d'invitation s'ouvre directement.
+2. Choisis « Partager… » ou « Envoyer sur WhatsApp » : ton message avec ton lien perso est déjà rédigé.
+3. Envoie-le à un ami ou dans un groupe : chacun s'inscrit en 2 minutes.
+
+⏰ Vérifie ton Top 5 avant 21 h 10 : https://missfrance-pi.vercel.app/prono
+🎯 Un joker pendant l'émission : tu pourras ajuster ton classement jusqu'à 22 h 30 (20 % du score).
+
+Bonne journée, et rendez-vous ce soir devant TF1 ! 👑
+Romain
