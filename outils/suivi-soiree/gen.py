@@ -12,6 +12,7 @@ def statut(i):
     if res: return ("rang", res.index(i) + 1) if i in res else ("out", None)
     if fin: return ("fin", None) if i in fin else ("out", None)
     if demi: return ("demi", None) if i in demi else ("out", None)
+    if i in (etat.get("demi_partiel") or []): return ("demi", None)
     return ("lice", None)
 alive = [i for i in ids if statut(i)[0] != "out"]
 
